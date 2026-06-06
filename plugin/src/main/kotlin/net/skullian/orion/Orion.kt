@@ -2,12 +2,14 @@ package net.skullian.orion
 
 import net.skullian.orion.agent.AgentInstaller
 import net.skullian.orion.api.OrionApi
+import net.skullian.orion.api.check.Check
 import net.skullian.orion.api.check.CheckRegistry
 import net.skullian.orion.api.check.annotation.CheckInfo
 import net.skullian.orion.api.user.OrionPlayer
 import net.skullian.zenith.core.ZenithPlatform
 import net.skullian.zenith.core.flavor.Flavor
 import net.skullian.zenith.core.flavor.FlavorOptions
+import net.skullian.zenith.core.kotlin.extensions.getTypesAnnotatedWith
 import net.skullian.zenith.core.logging.adapters.impl.JavaLogAdapter
 import org.bukkit.Bukkit
 import org.bukkit.event.EventHandler
@@ -50,10 +52,9 @@ class Orion : ZenithPlatform, OrionApi, JavaPlugin() {
         }
 
         flavor.inherit(OrionBinder())
-
-        flavor.listen(CheckInfo::class.java) { _, instance ->
-            if (instance is net.skullian.orion.api.check.Check) CheckRegistry.register(instance)
-        }
+        flavor.reflections.getTypesAnnotatedWith<CheckInfo>()
+            .filter { Check::class.java.isAssignableFrom(it) }
+            .forEach { CheckRegistry.register(Check::class.java.cast(it)) }
     }
 
     override fun onEnable() {

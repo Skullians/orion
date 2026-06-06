@@ -1,4 +1,4 @@
-package net.skullian.orion.test
+package net.skullian.orion.check.server
 
 import net.bytebuddy.agent.builder.AgentBuilder
 import net.bytebuddy.asm.Advice
@@ -11,41 +11,38 @@ import net.bytebuddy.matcher.ElementMatchers.named
 import net.bytebuddy.matcher.ElementMatchers.takesArguments
 import net.skullian.orion.api.check.Check
 import net.skullian.orion.api.check.annotation.CheckInfo
-import net.skullian.zenith.core.flavor.annotation.Service
+import org.bukkit.command.CommandSender
 
 /**
  * This is a class.
  *
  * @author Skullians
- * @since 25/04/2026
+ * @since 06/06/2026
  */
-@Service
 @CheckInfo(
-    name = "SendMessage",
-    description = "test",
+    name = "DispatchCommand",
+    description = "Detects when a command is dispatched via API",
     experimental = true
 )
-object SendMessageCheck : Check {
+object DispatchCommandCheck : Check {
     override val matcher: ElementMatcher<TypeDescription> =
-        nameContains("CraftPlayer")
+        nameContains("CraftServer")
 
     override fun buildTransformer(): AgentBuilder.Transformer {
         return AgentBuilder.Transformer { builder, _, _, _, _ ->
-            builder.visit(
-                Advice.to(MessageAdvice::class.java)
-                    .on(named<MethodDescription>("sendMessage").and(takesArguments(String::class.java)))
+            builder.visit(Advice.to(CommandAdvice::class.java)
+                .on(named<MethodDescription>("dispatchCommand")
+                    .and(takesArguments(CommandSender::class.java, String::class.java))
+                )
             ) as DynamicType.Builder<*>
         }
     }
 
-    object MessageAdvice {
+    object CommandAdvice {
         @JvmStatic
         @Advice.OnMethodEnter
-        fun enter(@Advice.Argument(0) message: String?) {
-            println("ENTERED - $message")
-            if (message?.contains("test", ignoreCase = true) == true) {
-                println("T E S T")
-            }
+        fun enter(@Advice.Argument(0) commandSender: CommandSender, @Advice.Argument(1) commandLine: String) {
+
         }
     }
 }
