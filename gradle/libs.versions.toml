@@ -3,7 +3,7 @@ version = "1.0.0-dev.1"
 
 paper = "1.21.11"
 configlib = "4.8.1"
-bytebuddy = "1.18.8"
+bytebuddy = "1.18.11"
 
 # kt
 coroutines = "1.10.2"
