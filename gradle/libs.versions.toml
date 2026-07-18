@@ -9,7 +9,7 @@ bytebuddy = "1.18.8"
 coroutines = "1.10.2"
 
 # plugins
-shadow = "9.4.1"
+shadow = "9.6.0"
 blossom = "2.2.0"
 zenith-gradle = "1.1.8-dev.9"
 gradle-git-version = "4.3.0"
